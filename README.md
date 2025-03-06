@@ -34,3 +34,6 @@ To control the robot with MoveIt, first start the igus_rebel ROS node (`ros2 lau
 
 To simulate the robot in Gazebo and control the simulated robot with MoveIt run `ros2 launch igus_rebel_moveit_config igus_rebel_simulated.launch.py`
 
+## docker ##
+
+A docker container with this ROS node is available in the 'docker' branch of this repository.
