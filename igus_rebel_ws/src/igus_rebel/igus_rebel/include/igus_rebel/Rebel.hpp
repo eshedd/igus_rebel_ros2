@@ -7,6 +7,7 @@
 #include "rclcpp/rclcpp.hpp"
 #include "std_msgs/msg/int16.hpp"
 #include "igus_rebel_msgs/msg/digital_output.hpp"
+#include "igus_rebel_msgs/srv/set_digital_output.hpp"
 #include <hardware_interface/system_interface.hpp>
 
 #include "igus_rebel/RebelSocket.hpp"
@@ -58,7 +59,7 @@ namespace Igus
         std::unordered_map<int, std::string> unacknowledgedCommands;
 
         // ROS2 communication
-        rclcpp::Subscription<igus_rebel_msgs::msg::DigitalOutput>::SharedPtr digital_output_sub_;
+        rclcpp::Service<igus_rebel_msgs::srv::SetDigitalOutput>::SharedPtr digital_output_srv_;
 
         // Thread functions
         void AliveThreadFunction();
@@ -103,7 +104,8 @@ namespace Igus
         void read();
         void write();
 
-        void dio_callback(const igus_rebel_msgs::msg::DigitalOutput::SharedPtr msg);
+        void dio_callback(const std::shared_ptr<igus_rebel_msgs::srv::SetDigitalOutput::Request> request,
+                          std::shared_ptr<igus_rebel_msgs::srv::SetDigitalOutput::Response> response);
 
         void GetReferenceInfo();
 
