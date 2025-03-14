@@ -110,6 +110,12 @@ namespace Igus
                         kinematicLimits.Print();
                         break;
                     }
+                    case CriMessages::ConfigType::UNKNOWN:
+                    {
+                        RCLCPP_ERROR(rclcpp::get_logger("igus_rebel"), "Unknown config message: %s", msg.c_str());
+                        break;
+                    }
+
                     }
 
                     break;
@@ -197,7 +203,7 @@ namespace Igus
                         unacknowledgedCommands.erase(error.recjectedCmd);
                         RCLCPP_ERROR(rclcpp::get_logger("igus_rebel"), "Rebel did not accept command: %s. Error message: %s", command.c_str(), error.error.c_str());
                     }
-                    catch (std::out_of_range)
+                    catch (const std::out_of_range& e)
                     {
                         RCLCPP_ERROR(rclcpp::get_logger("igus_rebel"), "Rebel did not accept unknown command. Error message: %s (%d)", error.error.c_str(), error.recjectedCmd);
                     }
@@ -215,7 +221,7 @@ namespace Igus
                         RCLCPP_INFO(rclcpp::get_logger("igus_rebel"), "Rebel accepted command: %s", command.c_str());
                         break;
                     }
-                    catch (std::out_of_range)
+                    catch (const std::out_of_range& e)
                     {
                         RCLCPP_WARN(rclcpp::get_logger("igus_rebel"), "Rebel accepted unknown command: %d", ack.acceptedCmd);
                         break;
@@ -234,6 +240,20 @@ namespace Igus
                 case CriMessages::MessageType::UNKNOWN:
                 {
                     RCLCPP_ERROR(rclcpp::get_logger("igus_rebel"), "UNKNOW MESSAGE: %s", msg.c_str());
+                    break;
+                }
+
+                case CriMessages::MessageType::OPINFO:
+                {
+                    break;
+                }
+
+                case CriMessages::MessageType::GSIG:
+                {
+                    break;
+                }
+                case CriMessages::MessageType::GRIPPERSTATE:
+                {
                     break;
                 }
                 }
@@ -411,6 +431,12 @@ namespace Igus
                     kinstateMessage = "unknown error";
                     break;
                 }
+
+                case CriMessages::Kinstate::NO_ERROR:
+                {
+                    kinstateMessage = "no error";
+                    break;
+                }
                 }
 
                 RCLCPP_ERROR(rclcpp::get_logger("igus_rebel"), "Kinematics error [%s]", kinstateMessage.c_str());
@@ -517,7 +543,7 @@ namespace Igus
         joint6 = currentStatus.posJointCurrent.at(5);
     }
 
-    CallbackReturn Rebel::on_init(const HardwareInfo &hardware_info)
+    CallbackReturn Rebel::on_init(const HardwareInfo&)
     {
         rebelSocket = std::make_shared<RebelSocket>(ip, port, 200),
         j1 = 0.0f;
@@ -534,9 +560,8 @@ namespace Igus
         lastKinstate = CriMessages::Kinstate::NO_ERROR;
         kinstateMessage = "";
         node_ = std::make_shared<rclcpp::Node>("igus_rebel");
-        digital_output_sub_ = node_->create_subscription<igus_rebel_msgs::msg::DigitalOutput>(
-            "digital_output", 10, std::bind(&Rebel::dio_callback, this, std::placeholders::_1));
-        
+        digital_output_srv_ = node_->create_service<igus_rebel_msgs::srv::SetDigitalOutput>(
+            "set_digital_output", std::bind(&Rebel::dio_callback, this, std::placeholders::_1, std::placeholders::_2));
         Start();
         return CallbackReturn::SUCCESS;
     }
@@ -569,7 +594,7 @@ namespace Igus
         return command_interfaces;
     }
 
-    return_type Rebel::read(const rclcpp::Time &time, const rclcpp::Duration &period)
+    return_type Rebel::read(const rclcpp::Time&, const rclcpp::Duration &period)
     {
         read();
 
@@ -599,7 +624,7 @@ namespace Igus
         pos[5] = currentStatus.posJointCurrent.at(5) * degToRad;
     }
 
-    return_type Rebel::write(const rclcpp::Time &time, const rclcpp::Duration &period)
+    return_type Rebel::write(const rclcpp::Time&, const rclcpp::Duration&)
     {
         // Curently no use for time or period, here.
         write();
@@ -608,6 +633,12 @@ namespace Igus
 
     void Rebel::write()
     {
+        // Check and call DIO callback
+        if (rclcpp::ok())
+        {
+            rclcpp::spin_some(node_);
+        }
+
         j1 = (float)vel_cmd[0];
         j2 = (float)vel_cmd[1];
         j3 = (float)vel_cmd[2];
@@ -616,9 +647,12 @@ namespace Igus
         j6 = (float)vel_cmd[5];
     }
 
-    void Rebel::dio_callback(const igus_rebel_msgs::msg::DigitalOutput::SharedPtr msg)
+    void Rebel::dio_callback(
+        const std::shared_ptr<igus_rebel_msgs::srv::SetDigitalOutput::Request> request,
+        std::shared_ptr<igus_rebel_msgs::srv::SetDigitalOutput::Response> response)
     {
-        SetDigitalOut(msg->output, msg->is_on);
+        SetDigitalOut(request->output.output, request->output.is_on);
+        response->success = true;
     }
 
     void Rebel::GetReferenceInfo()

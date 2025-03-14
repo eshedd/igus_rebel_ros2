@@ -20,20 +20,20 @@ namespace Igus
         int timeout;
         std::list<std::string> unprocessedMessages;
 
-        bool continueReceive;
+        bool continueReceive = false;
         std::thread receiveThread;
         std::thread listCheckThread;
         std::mutex socketWriteLock;
         std::mutex connectionLock;
         std::mutex messageLock;
-        int maxUnprocessedMessages;
-        int listCheckWaitMs;
+        unsigned long maxUnprocessedMessages = 25;
+        int listCheckWaitMs = 500;
 
-        bool connectionNeeded;
+        bool connectionNeeded = false;
         static const int bufferSize = 4096;
 
         char fragmentBuffer[bufferSize];
-        int fragmentLength;
+        int fragmentLength = 0;
 
         void MakeConnection();
         void SeparateMessages(const char *);

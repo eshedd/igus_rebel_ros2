@@ -19,7 +19,24 @@ def generate_launch_description():
         PythonLaunchDescriptionSource(
             os.path.join(get_package_share_directory('ros_gz_sim'), 'launch', 'gz_sim.launch.py')
         ),
-        launch_arguments=[('gz_args', [' -r'])],
+        launch_arguments=[('gz_args', [' -r empty.sdf'])],
+    )
+
+    gz_bridge_config_file = os.path.join(
+        get_package_share_directory('igus_rebel_moveit_config'), 'config', 'gz_bridge.yaml'
+    )
+
+    gz_bridge = Node(
+        package='ros_gz_bridge',
+        executable='parameter_bridge',
+        name="param_bridge",
+        output='screen',
+        arguments=['--ros-args', '-p', ['config_file:=', gz_bridge_config_file]],
+        parameters=[
+            {
+                'use_sim_time': LaunchConfiguration('use_sim_time'),
+            }
+        ],
     )
 
     # Spawn the robot model in Gazebo
@@ -42,6 +59,7 @@ def generate_launch_description():
     
     return LaunchDescription([
         use_sim_time_arg,
+        gz_bridge,
         gz_sim_launch,
         spawn_node,
         TimerAction(period=10.0, actions=[ros_controllers_launch]),

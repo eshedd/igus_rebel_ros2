@@ -297,12 +297,16 @@ namespace Igus
             FillArray(posJointCurrent, posJointCurrentString);
             FillArray(posCartRobot, posCartRobotString);
             FillArray(posCartPlattform, posCartPlattformString);
-            overrideValue = std::stof(overrideValueString);
-            din = std::stoi(dinString);     // TODO: Process further to actual meaning
-            dout = std::stoi(doutString);   // TODO: Process further to actual meaning
-            eStop = std::stoi(eStopString); // TODO: Process further to actual meaning
-            supply = std::stoi(supplyString);
-            currentall = std::stoi(currentallString);
+            try {
+                overrideValue = std::stof(overrideValueString);
+                din = std::stoi(dinString);     // TODO: Process further to actual meaning
+                dout = std::stoi(doutString);   // TODO: Process further to actual meaning
+                eStop = std::stoi(eStopString); // TODO: Process further to actual meaning
+                supply = std::stoi(supplyString);
+                currentall = std::stoi(currentallString);
+            } catch (const std::invalid_argument &e) {
+                RCLCPP_ERROR(rclcpp::get_logger("igus_rebel"), "Error parsing status message: %s", e.what());
+            }
             FillArray(currentjoints, currentjointsString);
             // errorSummary already set above.
             FillArray(errorJoints, errorJointsString); // TODO: Process further to actual meaning
@@ -573,7 +577,7 @@ namespace Igus
                     it++;
                     pv.name = GetMatchString(*it);
 
-                    for (int i = 0; i < 15; i++)
+                    for (auto i = 0; i < 15; i++)
                     {
                         it++;
                         pv.values[i] = std::stod(GetMatchString(*it));
@@ -662,7 +666,7 @@ namespace Igus
                 return;
             }
 
-            for (int i = 0; i < minMax.size(); i += 2)
+            for (size_t i = 0; i < minMax.size(); i += 2)
             {
                 minMaxPairs.push_back(std::pair<float, float>(minMax.at(i), minMax.at(i + 1)));
             }
@@ -672,7 +676,7 @@ namespace Igus
         {
             std::ostringstream msg;
 
-            for (int i = 0; i < minMaxPairs.size() - 1; i++)
+            for (size_t i = 0; i < minMaxPairs.size() - 1; i++)
             {
                 msg << "(" << minMaxPairs.at(i).first << ", " << minMaxPairs.at(i).second << ") ";
             }

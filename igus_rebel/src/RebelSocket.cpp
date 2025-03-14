@@ -18,12 +18,7 @@ namespace Igus
           port(port),
           timeout(timeout),
           unprocessedMessages(),
-          continueReceive(false),
-          connectionNeeded(false),
-          maxUnprocessedMessages(25), // Increase if this turns out to be too small
-          listCheckWaitMs(500),
-          fragmentBuffer{0},
-          fragmentLength(0)
+          fragmentBuffer{0}
     {
     }
 
