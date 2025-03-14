@@ -1,49 +1,42 @@
-# Igus Rebel Arm moveit2
+# igus ReBeL ROS node #
 
-*Status: This package is tested on ROS2 humble.*
+## Summary ##
 
-## Create a ROS2 workspace
+* Connects to an igus ReBeL over an Ethernet connection
 
-*You can ignore this step if having already a workspace*
+## Compatibility ##
 
-```
-mkdir -p ros2_ws/src
-```
+This was tested on ROS2 Jazzy on Ubuntu 24.04.2.
 
-Clone or unzip this package into src folder
+## Installation ##
 
-## Update all dependencies beforehand
+Currently, the package can only be used by building it from source.
 
-In workspace directory, run rosdep and build the workspace:
+* Create a colcon workspace (or use an existing one)
+* Clone (or download) this repository into the `src` folder of the colcon workspace
+* Navigate to the colcon workspace folder and install the dependencies with `rosdep install --from-paths . --ignore-src -r -y`
+* Build with `colcon build`
 
-```
-rosdep update
-rosdep install --from-paths . --ignore-src -r -y
-colcon build
-```
+To control the robot with MoveIt, or simulate with Gazebo, you should also install the following ROS packages:
 
-## Launch gazebo simulation
+* joint_state_broadcaster 
+* gz_ros2_control
 
-```
-ros2 launch igus_rebel_moveit_config igus_rebel_simulated.launch.py
-```
+In Ubuntu, install with `sudo apt install ros-jazzy-gz-ros2-control ros-jazzy-joint-state-broadcaster`
 
-## Launch real robot
+## Usage ##
 
-Launch ROS2 hardware interface to connect with hardware:
-```
-ros2 launch igus_rebel rebel.launch.py
-```
+The ros node expects to reach the robot at the IP and port `192.168.3.11:3920`
 
-Launch moveit2:
-```
-ros2 launch igus_rebel_moveit_config igus_rebel_motion_planner.launch.py
-```
+It is recommended to run the ROS node with the provided launch file, using `ros2 launch igus_rebel rebel.launch.py`
 
-By default, rviz would not automatically run, if you want to use rviz gui, add use_gui option:
-```
-ros2 launch igus_rebel_moveit_config igus_rebel_motion_planner.launch.py use_gui:=true
-```
+To control the robot with MoveIt, first start the igus_rebel ROS node (`ros2 launch igus_rebel rebel.launch.py`) and then run `ros2 launch igus_rebel_moveit_config igus_rebel_motion_planner.launch.py use_gui:=true`
+
+To simulate the robot in Gazebo and control the simulated robot with MoveIt run `ros2 launch igus_rebel_moveit_config igus_rebel_simulated.launch.py`
+
+## docker ##
+
+A docker container with this ROS node is available in the 'docker' branch of this repository.
 
 ## Set digital outputs
 
@@ -54,6 +47,7 @@ The service input is a `DigitalOutput` message, which is defined as
 int8 output
 bool is_on
 ```
+
 - `output` is the index of the output whose state should be set.
 - `is_on` is the state to which the output should be set. `True` means on, `False` means off.
 
