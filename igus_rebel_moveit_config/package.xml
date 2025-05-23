@@ -8,7 +8,7 @@
     An automatically generated package with all the configuration and launch files for using the
     igus_rebel with the MoveIt! Motion Planning Framework
   </description>
-  <maintainer email="dinhhoangdung0712@gmail.com">Hoang Dung Dinh</maintainer>
+  <maintainer email="schenke@truphysics.com">Björn Schenke</maintainer>
 
   <license>BSD</license>
 
