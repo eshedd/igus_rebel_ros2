@@ -3,6 +3,7 @@
 ## Summary ##
 
 * Connects to an igus ReBeL over an Ethernet connection
+
 Wiki link: https://wiki.cpr-robots.com/index.php/Igus_ReBeL
 
 ## Compatibility ##
